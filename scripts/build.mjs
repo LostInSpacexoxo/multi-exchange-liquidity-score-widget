@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { mkdir, copyFile, rm, chmod } from "node:fs/promises";
-import { build } from "esbuild";
+import { build } from "esbuild-wasm";
 await rm("dist", { recursive: true, force: true });
 execFileSync(process.execPath, ["node_modules/typescript/bin/tsc"], {
   stdio: "inherit",
