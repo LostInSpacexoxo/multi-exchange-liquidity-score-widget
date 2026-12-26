@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Liquidity scorecard</title>
+    <style>
+      body {
+        margin: 0;
+        background: #f4f6fa;
+        color-scheme: light dark;
+      }
+      main {
+        max-width: 1150px;
+        margin: auto;
+        padding: clamp(8px, 4vw, 60px) clamp(6px, 3vw, 40px);
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #0b101b;
+        }
+      }
+      body:has(liquidity-score[theme="dark"]) {
+        background: #0b101b;
+      }
+      body:has(liquidity-score[theme="light"]) {
+        background: #f4f6fa;
+      }
+    </style>
+    <script src="./widget.js" defer></script>
+  </head>
+  <body>
+    <main><liquidity-score></liquidity-score></main>
+    <script>
+      const widget = document.querySelector("liquidity-score");
+      const query = new URLSearchParams(location.search);
+      if (query.has("fixture") || location.protocol === "file:")
+        widget.setAttribute("fixture", "");
+      if (["dark", "light"].includes(query.get("theme")))
+        widget.setAttribute("theme", query.get("theme"));
+    </script>
+  </body>
+</html>
