@@ -35,9 +35,9 @@ export function market(venue: Venue, symbol: string) {
 export function fixtureBook(venue: Venue, symbol: string): Book {
   const i = venues.indexOf(venue);
   const mid =
-    (symbol.startsWith("BTC/")
+    (symbol.endsWith("BTC/USDC") || symbol.startsWith("BTC/")
       ? 97420
-      : symbol.startsWith("ETH/")
+      : symbol.endsWith("ETH/USDC") || symbol.startsWith("ETH/")
         ? 3450
         : 100) *
     (1 + Math.sin(i) * 0.00015);
