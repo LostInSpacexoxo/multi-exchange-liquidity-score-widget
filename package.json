@@ -1,0 +1,55 @@
+{
+  "name": "multi-exchange-liquidity-score-widget",
+  "version": "0.1.0",
+  "description": "Embeddable liquidity rankings, order book metrics and a Node CLI for ten venues",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "liquidity-score": "dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./widget/*": "./dist/widget/*"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.mjs",
+    "lint": "eslint src scripts web test",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "test:live": "node test/live.mjs",
+    "verify:package": "node scripts/verify.mjs",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@siebly/htx-api": "1.2.1",
+    "@siebly/hyperliquid-api": "1.2.0",
+    "@siebly/kraken-api": "1.3.1",
+    "binance": "3.9.0",
+    "bitget-api": "3.4.1",
+    "bybit-api": "4.10.2",
+    "coinbase-api": "1.6.0",
+    "gateio-api": "1.9.0",
+    "kucoin-api": "2.8.1",
+    "okx-api": "3.4.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0"
+  }
+}
