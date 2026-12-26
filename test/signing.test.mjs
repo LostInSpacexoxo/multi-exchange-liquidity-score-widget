@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes, generateKeyPairSync } from "node:crypto";
 import { market, venues } from "../dist/index.js";
-import { submit } from "../dist/trading.js";
+import { submit, cancel } from "../dist/trading.js";
 import { intercept, info } from "./mock.mjs";
 function temporary(venue) {
   const key = () => randomBytes(32).toString("base64");
@@ -123,4 +123,60 @@ for (const venue of venues)
       default:
         assert.fail("Missing attribution check");
     }
+  });
+const cancellations = {
+  Binance: { orderId: 123, status: "CANCELED" },
+  OKX: {
+    code: "0",
+    msg: "",
+    data: [{ sCode: "0", ordId: "123", state: "canceled" }],
+  },
+  Bybit: {
+    retCode: 0,
+    result: { list: [{ orderId: "123", orderStatus: "Cancelled" }] },
+  },
+  Coinbase: {
+    results: [{ success: true }],
+    order: { order_id: "123", status: "CANCELLED" },
+  },
+  Kraken: { error: [], result: { count: 1 } },
+  KuCoin: { code: "200000", data: { orderId: "123", status: "done" } },
+  Bitget: { code: "00000", data: [{ orderId: "123", status: "cancelled" }] },
+  "Gate.io": { id: "123", status: "cancelled" },
+  HTX: { status: "ok", data: { state: "canceled" } },
+  Hyperliquid: {
+    status: "ok",
+    response: { type: "cancel", data: { statuses: ["success"] } },
+  },
+};
+for (const venue of venues)
+  test(venue + " single-order cancellation", async (t) => {
+    const calls = intercept(t, ({ url, body }) => {
+      if (url.pathname === "/info") {
+        const { type, user } = JSON.parse(body);
+        if (type === "userRole") return { role: "user", data: { user } };
+        return info(type);
+      }
+      return cancellations[venue];
+    });
+    const order = {
+      venue,
+      pair: market(venue, "BTC/USDT"),
+      side: "sell",
+      price: "90000",
+      size: "0.001",
+    };
+    const confirmed = await cancel(order, "123", temporary(venue)).catch(
+      () => false,
+    );
+    assert.ok(confirmed);
+    assert.ok(
+      calls.some(
+        ({ url, body, method }) =>
+          method !== "GET" &&
+          (url.pathname.includes("123") ||
+            body.includes("123") ||
+            url.searchParams.get("orderId") === "123"),
+      ),
+    );
   });

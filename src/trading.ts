@@ -18,6 +18,7 @@ export type Limit = {
   side: "buy" | "sell";
   price: string;
   size: string;
+  bestBid?: string;
 };
 function env(name: string) {
   const value = process.env[name];

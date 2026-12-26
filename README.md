@@ -10,7 +10,8 @@ npx liquidity-score serve --fixture
 
 Open [the preview](http://127.0.0.1:8080/). To run without installing locally, use `npx multi-exchange-liquidity-score-widget score --fixture`. The registry commands apply once the package is published.
 
-> **Hyperliquid referral and 0.1% builder fee**  
+> **Hyperliquid referral and 0.1% builder fee**
+>
 > On the first trading operation, including cancellation, the [Hyperliquid SDK](https://github.com/sieblyio/hyperliquid-api#referral--builder-codes-4-fee-discount) attempts to set the **SIEBLY** referral. Orders include its fixed **0.1% builder fee** when approval is confirmed. With a main-wallet key the SDK may attempt approval in the background. Agent wallets cannot grant approval. Review these effects before using `--live`. Scoring and embeds never trade.
 
 ### Install from GitHub
@@ -136,7 +137,7 @@ npx liquidity-score cancel --ref "${JOURNAL_REF:?}"
 npx liquidity-score cancel --ref "${JOURNAL_REF:?}" --live
 ```
 
-- Hard limits per local journal are **$100 per order, $250 per UTC calendar day, three open orders**. Limit price times quantity rounds up to cents. Cancellations never refund daily budget.
+- Hard limits per local journal are **$100 per order, $250 per UTC calendar day, three open orders**. Multiply quantity by the limit price (or the higher observed best bid for a sell) and round up to cents. Caps apply to this pre-trade estimate. Subsequent market moves and fees can change the final amount. Cancellations never refund daily budget.
 - The CLI locks `~/.liquidity-score/orders.json` and persists a reservation before submission. An accepted order returns a local `ref`. Cancellation requires that reference, an open journal entry and the same credential identity. Protect this directory and use one home directory for the session. These limits cannot account for activity from other machines or tools.
 - Failed or uncertain submissions, fills and unconfirmed cancellations conservatively consume slots. No background reconciliation runs. Before retrying, verify actual status at the exchange. If interrupted, check that no CLI operation is running before clearing a stale `orders.json.lock`. Preserve the history and amounts when reconciling terminal entries.
 

@@ -87,3 +87,22 @@ test("open cap survives ambiguous submission and concurrent lock", async (t) => 
   await assert.rejects(execute(small, true), /uncertain/);
   await assert.rejects(execute(small, true), /Open order cap/);
 });
+test("a low sell limit cannot bypass order or session caps", async () => {
+  const snapshot = await score({ fixture: true });
+  assert.throws(() => plan(snapshot, "sell", "1", "1"), /exceeds/);
+  const sell = plan(snapshot, "sell", "1", "0.001");
+  await execute(sell, true);
+  await execute(sell, true);
+  await assert.rejects(execute(sell, true), /session cap/);
+});
+test("unconfirmed cancellation retains the open-order slot", async (t) => {
+  const small = { ...order, price: "10000" };
+  const { ref } = await execute(small, true);
+  await execute(small, true);
+  await execute(small, true);
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json({ orderId: 1, status: "PENDING_CANCEL" }),
+  );
+  await assert.rejects(cancelOwned(ref, true), /unconfirmed/);
+  await assert.rejects(execute(small, true), /Open order cap/);
+});

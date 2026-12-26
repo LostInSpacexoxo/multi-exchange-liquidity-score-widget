@@ -31,7 +31,10 @@ function decimal(s: string) {
 // Round each commitment up to cents using exact decimal multiplication.
 function cents(order: Limit) {
   const unit = 10n ** 22n;
-  const cost = (decimal(order.price) * decimal(order.size) + unit - 1n) / unit;
+  const price = decimal(order.price);
+  const bid = order.bestBid ? decimal(order.bestBid) : 0n;
+  const basis = order.side === "sell" && bid > price ? bid : price;
+  const cost = (basis * decimal(order.size) + unit - 1n) / unit;
   if (cost > BigInt(orderCap)) throw new OrderError("Order exceeds $100");
   return Number(cost);
 }
@@ -45,7 +48,12 @@ export function plan(
     throw new OrderError("Expected buy or sell");
   const best = snapshot.rows[0];
   if (!best) throw new OrderError("No valid books");
-  const limit = price ?? String(side === "buy" ? best.bid : best.ask);
+  const displayPrice = (n: number) =>
+    n.toLocaleString("en-US", {
+      useGrouping: false,
+      maximumFractionDigits: 12,
+    });
+  const limit = price ?? displayPrice(side === "buy" ? best.bid : best.ask);
   const quantity = size ?? String(Math.floor((25 / Number(limit)) * 1e8) / 1e8);
   const order: Limit = {
     venue: best.venue,
@@ -53,6 +61,7 @@ export function plan(
     side,
     price: limit,
     size: quantity,
+    ...(side === "sell" ? { bestBid: displayPrice(best.bid) } : {}),
   };
   cents(order);
   return order;
